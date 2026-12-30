@@ -63,13 +63,28 @@ class SecurityRbacIntegrationTest {
         mockMvc.perform(get("/api/admin/status").header("Authorization", approverToken)).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/status").header("Authorization", sysToken)).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/status").header("Authorization", adminToken)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/ai-config").header("Authorization", empToken)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/ai-config").header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.geminiApiKeyConfigured").value(false))
+                .andExpect(jsonPath("$.groundedModel").value("gemini-2.5-flash"))
+                .andExpect(jsonPath("$.utilityModel").value("gemini-2.5-flash-lite"))
+                .andExpect(jsonPath("$.embeddingModel").value("gemini-embedding-001"))
+                .andExpect(jsonPath("$.embeddingDimensions").value(384));
 
-        // HITL endpoint
+        // HITL endpoint (strictly HUMAN_APPROVER & ADMIN only — never TRAVEL_COORDINATOR)
         mockMvc.perform(get("/api/hitl/ping").header("Authorization", empToken)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/hitl/ping").header("Authorization", coordToken)).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/hitl/ping").header("Authorization", sysToken)).andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/hitl/ping").header("Authorization", coordToken)).andExpect(status().isOk());
         mockMvc.perform(get("/api/hitl/ping").header("Authorization", approverToken)).andExpect(status().isOk());
         mockMvc.perform(get("/api/hitl/ping").header("Authorization", adminToken)).andExpect(status().isOk());
+
+        // Coordinator booking approval endpoint (strictly TRAVEL_COORDINATOR & ADMIN only — never HUMAN_APPROVER)
+        mockMvc.perform(get("/api/coordinator/bookings/ping").header("Authorization", empToken)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/coordinator/bookings/ping").header("Authorization", approverToken)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/coordinator/bookings/ping").header("Authorization", sysToken)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/coordinator/bookings/ping").header("Authorization", coordToken)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/coordinator/bookings/ping").header("Authorization", adminToken)).andExpect(status().isOk());
 
         // System endpoint
         mockMvc.perform(get("/api/system/status").header("Authorization", empToken)).andExpect(status().isForbidden());

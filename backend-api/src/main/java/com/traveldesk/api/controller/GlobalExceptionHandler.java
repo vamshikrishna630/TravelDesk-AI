@@ -1,5 +1,6 @@
 package com.traveldesk.api.controller;
 
+import com.traveldesk.api.ai.GeminiProviderException;
 import com.traveldesk.api.audit.AuditExceptions.AuditPathTraversalException;
 import com.traveldesk.api.audit.AuditExceptions.AuditWriteException;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,23 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
                 "status", "AUDIT_FAILURE",
                 "reasonCode", "AUDIT_WRITE_FAILED",
+                "message", ex.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(GeminiProviderException.class)
+    public ResponseEntity<Map<String, Object>> handleGeminiFailure(GeminiProviderException ex) {
+        HttpStatus status = switch (ex.getErrorCode()) {
+            case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
+            case TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT;
+            case INVALID_RESPONSE -> HttpStatus.BAD_GATEWAY;
+            case EMBEDDING_DIMENSION_MISMATCH -> HttpStatus.INTERNAL_SERVER_ERROR;
+            case API_KEY_MISSING, PROVIDER_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
+        };
+        return ResponseEntity.status(status).body(Map.of(
+                "status", "PROVIDER_ERROR",
+                "reasonCode", ex.getErrorCode().name(),
+                "modelRole", ex.getModelRole(),
                 "message", ex.getMessage()
         ));
     }

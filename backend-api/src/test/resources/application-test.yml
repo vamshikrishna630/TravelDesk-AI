@@ -7,6 +7,19 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.google.genai.autoconfigure.chat.GoogleGenAiChatAutoConfiguration
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiEmbeddingConnectionAutoConfiguration
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiTextEmbeddingAutoConfiguration
+  ai:
+    chat:
+      client:
+        enabled: false
+    model:
+      chat: none
+      embedding:
+        text: none
 
 traveldesk:
   security:
@@ -17,3 +30,21 @@ traveldesk:
   audit:
     log-root: ${java.io.tmpdir}/traveldesk-api-test-logs
     enforce-posix-permissions: true
+  ai:
+    gemini:
+      api-key: ""
+      timeout-seconds: 5
+      max-retries: 1
+      retry-backoff-millis: 10
+      grounded:
+        model: gemini-2.5-flash
+        temperature: 0.2
+        max-output-tokens: 2048
+      utility:
+        model: gemini-2.5-flash-lite
+        temperature: 0.0
+        max-output-tokens: 512
+      embedding:
+        model: gemini-embedding-001
+        dimensions: 384
+        l2-normalize: true

@@ -13,6 +13,30 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.google.genai.autoconfigure.chat.GoogleGenAiChatAutoConfiguration
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiEmbeddingConnectionAutoConfiguration
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiTextEmbeddingAutoConfiguration
+  ai:
+    chat:
+      client:
+        enabled: false
+    # Single-model auto-configuration excluded above; TravelDesk wires two independent
+    # Gemini ChatModels (Grounded & Utility) and a validated 384-dim EmbeddingModel.
+    model:
+      chat: none
+      embedding:
+        text: none
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+        embedding:
+          api-key: ${GEMINI_API_KEY:}
+          text:
+            options:
+              model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+              dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:384}
 
 traveldesk:
   security:
@@ -24,6 +48,28 @@ traveldesk:
     # Exact SRS default root (Windows). Override with TRAVELDESK_AUDIT_LOG_ROOT on Linux/containers.
     log-root: ${TRAVELDESK_AUDIT_LOG_ROOT:C:\TravelDeskAI\logs}
     enforce-posix-permissions: true
+  ai:
+    rag:
+      min-similarity: ${TRAVELDESK_RAG_MIN_SIMILARITY:0.50}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:30}
+      max-retries: ${GEMINI_MAX_RETRIES:2}
+      retry-backoff-millis: ${GEMINI_RETRY_BACKOFF_MILLIS:500}
+      grounded:
+        model: ${GEMINI_GROUNDED_MODEL:gemini-2.5-flash}
+        temperature: ${GEMINI_GROUNDED_TEMPERATURE:0.2}
+        max-output-tokens: ${GEMINI_GROUNDED_MAX_TOKENS:2048}
+        top-p: 0.9
+      utility:
+        model: ${GEMINI_UTILITY_MODEL:gemini-2.5-flash-lite}
+        temperature: ${GEMINI_UTILITY_TEMPERATURE:0.0}
+        max-output-tokens: ${GEMINI_UTILITY_MAX_TOKENS:512}
+        top-p: 0.8
+      embedding:
+        model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+        dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:384}
+        l2-normalize: true
 
 management:
   endpoints:

@@ -77,8 +77,10 @@ public class SecurityConfig {
                             "EMPLOYEE", "TRAVEL_COORDINATOR", "HUMAN_APPROVER", "ADMIN", "SYSTEM");
                     auth.requestMatchers(HttpMethod.POST, "/kb/documents/**").hasAnyRole(
                             "TRAVEL_COORDINATOR", "ADMIN", "SYSTEM");
+                    auth.requestMatchers("/api/coordinator/**").hasAnyRole(
+                            "TRAVEL_COORDINATOR", "ADMIN");
                     auth.requestMatchers("/api/hitl/**").hasAnyRole(
-                            "TRAVEL_COORDINATOR", "HUMAN_APPROVER", "ADMIN");
+                            "HUMAN_APPROVER", "ADMIN");
                     auth.requestMatchers("/api/audit/**").hasAnyRole(
                             "TRAVEL_COORDINATOR", "HUMAN_APPROVER", "ADMIN");
                     auth.requestMatchers("/api/system/**").hasAnyRole("SYSTEM", "ADMIN");

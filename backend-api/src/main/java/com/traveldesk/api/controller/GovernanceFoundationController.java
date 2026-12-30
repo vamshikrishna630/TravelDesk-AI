@@ -1,5 +1,6 @@
 package com.traveldesk.api.controller;
 
+import com.traveldesk.api.ai.ModelRoutingService;
 import com.traveldesk.api.audit.AuditEventRecord;
 import com.traveldesk.api.audit.FileSystemTools;
 import com.traveldesk.api.persistence.BookingRecord;
@@ -43,19 +44,22 @@ public class GovernanceFoundationController {
     private final FileSystemTools fileSystemTools;
     private final IdempotencyKeyGenerator idempotencyKeyGenerator;
     private final BookingRecordRepository bookingRecordRepository;
+    private final ModelRoutingService modelRoutingService;
 
     public GovernanceFoundationController(
             AuthContextService authContextService,
             PiiRedactionService piiRedactionService,
             FileSystemTools fileSystemTools,
             IdempotencyKeyGenerator idempotencyKeyGenerator,
-            BookingRecordRepository bookingRecordRepository
+            BookingRecordRepository bookingRecordRepository,
+            ModelRoutingService modelRoutingService
     ) {
         this.authContextService = authContextService;
         this.piiRedactionService = piiRedactionService;
         this.fileSystemTools = fileSystemTools;
         this.idempotencyKeyGenerator = idempotencyKeyGenerator;
         this.bookingRecordRepository = bookingRecordRepository;
+        this.modelRoutingService = modelRoutingService;
     }
 
     @PostMapping("/ai/traveldesk/foundation/redact")
@@ -178,11 +182,24 @@ public class GovernanceFoundationController {
         return fileSystemTools.readAuditEvent(role, conversationId, eventId);
     }
 
+    @GetMapping("/api/coordinator/bookings/ping")
+    @PreAuthorize("hasAnyRole('TRAVEL_COORDINATOR','ADMIN')")
+    public Map<String, Object> coordinatorBookingsPing() {
+        AuthenticatedActor actor = authContextService.currentActor();
+        return Map.of("status", "OK", "queue", "BOOKING_APPROVALS", "role", actor.role().name());
+    }
+
     @GetMapping("/api/hitl/ping")
-    @PreAuthorize("hasAnyRole('TRAVEL_COORDINATOR','HUMAN_APPROVER','ADMIN')")
+    @PreAuthorize("hasAnyRole('HUMAN_APPROVER','ADMIN')")
     public Map<String, Object> hitlPing() {
         AuthenticatedActor actor = authContextService.currentActor();
-        return Map.of("status", "OK", "queue", "HITL_APPROVALS", "role", actor.role().name());
+        return Map.of("status", "OK", "queue", "HITL_CANCELLATIONS", "role", actor.role().name());
+    }
+
+    @GetMapping("/api/admin/ai-config")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ModelRoutingService.ModelConfigurationSummary adminAiConfig() {
+        return modelRoutingService.activeConfiguration();
     }
 
     @GetMapping("/api/admin/status")
