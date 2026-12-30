@@ -1,0 +1,53 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: traveldesk-mcp-server
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mariadb://localhost:3306/traveldesk}
+    username: ${SPRING_DATASOURCE_USERNAME:traveldesk_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:traveldesk_app_local}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MariaDBDialect
+        format_sql: false
+  ai:
+    mcp:
+      server:
+        enabled: true
+        protocol: STREAMABLE
+        name: traveldesk-mcp-server
+        version: 2.0.0
+        type: SYNC
+        streamable-http:
+          mcp-endpoint: ${MCP_SERVER_ENDPOINT:/mcp}
+          keep-alive-interval: 30s
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+
+traveldesk:
+  mcp:
+    internal-api-key: ${MCP_INTERNAL_API_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    com.traveldesk: INFO
+    org.springframework.ai.mcp: INFO

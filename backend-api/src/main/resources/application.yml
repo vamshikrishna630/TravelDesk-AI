@@ -1,0 +1,45 @@
+server:
+  port: ${BACKEND_API_PORT:8080}
+
+spring:
+  application:
+    name: traveldesk-backend-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mariadb://localhost:3306/traveldesk}
+    username: ${SPRING_DATASOURCE_USERNAME:traveldesk_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:traveldesk_app_local}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+traveldesk:
+  security:
+    jwt-secret: ${TRAVELDESK_JWT_SECRET:}
+    token-ttl-seconds: ${TRAVELDESK_TOKEN_TTL_SECONDS:3600}
+    dev-auth-enabled: ${TRAVELDESK_DEV_AUTH_ENABLED:true}
+    cors-allowed-origins: ${TRAVELDESK_CORS_ORIGINS:http://localhost:4200}
+  audit:
+    # Exact SRS default root (Windows). Override with TRAVELDESK_AUDIT_LOG_ROOT on Linux/containers.
+    log-root: ${TRAVELDESK_AUDIT_LOG_ROOT:C:\TravelDeskAI\logs}
+    enforce-posix-permissions: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.traveldesk: INFO

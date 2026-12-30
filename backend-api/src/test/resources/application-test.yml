@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:traveldesk_api_test;MODE=MariaDB;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+traveldesk:
+  security:
+    jwt-secret: test-only-secret-key-for-junit-hs256-signing-32bytes!
+    token-ttl-seconds: 3600
+    dev-auth-enabled: true
+    cors-allowed-origins: http://localhost:4200
+  audit:
+    log-root: ${java.io.tmpdir}/traveldesk-api-test-logs
+    enforce-posix-permissions: true

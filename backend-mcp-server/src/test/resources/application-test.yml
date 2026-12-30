@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:traveldesk_mcp_test;MODE=MariaDB;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  ai:
+    mcp:
+      server:
+        enabled: true
+        protocol: STREAMABLE
+        name: traveldesk-mcp-server-test
+        version: 2.0.0
+        type: SYNC
+        streamable-http:
+          mcp-endpoint: /mcp
+          keep-alive-interval: 30s
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+
+traveldesk:
+  mcp:
+    internal-api-key: ""

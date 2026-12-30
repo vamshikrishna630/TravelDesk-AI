@@ -1,0 +1,30 @@
+# Environment & Secrets
+.env
+*.env.local
+secrets/
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.log
+.mvn/timing.properties
+!/.mvn/wrapper/maven-wrapper.jar
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Runtime audit logs (never commit PII or logs)
+logs/
+TravelDeskAI/logs/
